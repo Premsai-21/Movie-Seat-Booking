@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Saffron mythological superhero sequel poster">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e0b2e" />
+      <stop offset="55%" stop-color="#c2410c" />
+      <stop offset="100%" stop-color="#1a0905" />
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="34%" r="42%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="50%" stop-color="#f97316" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#1e0b2e" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)" />
+  <circle cx="300" cy="275" r="245" fill="url(#halo)" />
+  <circle cx="300" cy="275" r="135" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="14 8" />
+  <polygon points="0,800 110,510 230,580 300,470 390,570 510,490 600,560 600,800" fill="#120604" />
+  <path d="M265,610 L285,390 L315,390 L335,610 Z" fill="#090302" />
+  <circle cx="300" cy="355" r="26" fill="#090302" />
+</svg>

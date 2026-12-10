@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Coastal cricket sports action poster">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b1526" />
+      <stop offset="55%" stop-color="#1e3a5f" />
+      <stop offset="100%" stop-color="#2d160c" />
+    </linearGradient>
+    <radialGradient id="stadium" cx="50%" cy="32%" r="44%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.9" />
+      <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#0b1526" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)" />
+  <circle cx="300" cy="260" r="240" fill="url(#stadium)" />
+  <ellipse cx="300" cy="690" rx="280" ry="70" fill="#09111d" stroke="#fbbf24" stroke-width="2" opacity="0.7" />
+  <path d="M250,690 L275,410 L325,410 L350,690 Z" fill="#05080f" />
+  <circle cx="300" cy="375" r="28" fill="#05080f" />
+  <line x1="330" y1="450" x2="425" y2="320" stroke="#fbbf24" stroke-width="10" stroke-linecap="round" />
+</svg>

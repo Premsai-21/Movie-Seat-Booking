@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Global jungle adventure poster artwork">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#051c16" />
+      <stop offset="50%" stop-color="#14532d" />
+      <stop offset="100%" stop-color="#05110d" />
+    </linearGradient>
+    <radialGradient id="sunbeam" cx="50%" cy="32%" r="44%">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.9" />
+      <stop offset="55%" stop-color="#10b981" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#051c16" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)" />
+  <circle cx="300" cy="260" r="235" fill="url(#sunbeam)" />
+  <circle cx="300" cy="260" r="110" fill="none" stroke="#fbbf24" stroke-width="4" />
+  <polygon points="300,140 318,242 420,260 318,278 300,380 282,278 180,260 282,242" fill="#fbbf24" opacity="0.75" />
+  <polygon points="0,800 0,580 140,490 250,560 340,470 460,550 600,500 600,800" fill="#04120d" />
+  <path d="M265,610 L285,480 L315,480 L335,610 Z" fill="#020a07" />
+  <circle cx="300" cy="455" r="20" fill="#020a07" />
+</svg>

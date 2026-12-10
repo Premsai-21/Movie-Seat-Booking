@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Noir cop thriller poster artwork">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#061210" />
+      <stop offset="55%" stop-color="#0f2924" />
+      <stop offset="100%" stop-color="#04080a" />
+    </linearGradient>
+    <radialGradient id="amber" cx="50%" cy="35%" r="42%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.8" />
+      <stop offset="55%" stop-color="#10b981" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#061210" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)" />
+  <circle cx="300" cy="285" r="235" fill="url(#amber)" />
+  <g stroke="#94a3b8" stroke-width="1.5" opacity="0.22">
+    <line x1="90" y1="0" x2="40" y2="800" />
+    <line x1="210" y1="0" x2="160" y2="800" />
+    <line x1="360" y1="0" x2="310" y2="800" />
+    <line x1="510" y1="0" x2="460" y2="800" />
+  </g>
+  <path d="M215,800 L245,420 L355,420 L385,800 Z" fill="#030706" />
+  <circle cx="300" cy="378" r="34" fill="#030706" />
+  <polygon points="300,210 318,248 358,252 328,280 336,320 300,300 264,320 272,280 242,252 282,248" fill="none" stroke="#fbbf24" stroke-width="3" opacity="0.7" />
+</svg>

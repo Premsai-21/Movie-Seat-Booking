@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Political action thriller poster artwork">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071324" />
+      <stop offset="55%" stop-color="#1e3a5f" />
+      <stop offset="100%" stop-color="#050911" />
+    </linearGradient>
+    <radialGradient id="spot" cx="50%" cy="30%" r="45%">
+      <stop offset="0%" stop-color="#fcd34d" stop-opacity="0.85" />
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#071324" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)" />
+  <circle cx="300" cy="245" r="230" fill="url(#spot)" />
+  <g fill="#0c192c" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="2">
+    <rect x="85" y="340" width="42" height="360" />
+    <rect x="165" y="320" width="42" height="380" />
+    <rect x="393" y="320" width="42" height="380" />
+    <rect x="473" y="340" width="42" height="360" />
+  </g>
+  <polygon points="50,340 300,220 550,340" fill="#0a1628" stroke="#fbbf24" stroke-width="3" />
+  <path d="M240,800 L265,480 L335,480 L360,800 Z" fill="#05080f" />
+  <circle cx="300" cy="440" r="28" fill="#05080f" />
+  <rect x="0" y="690" width="600" height="110" fill="#04070d" />
+</svg>

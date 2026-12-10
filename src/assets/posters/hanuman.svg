@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Mythological superhero poster artwork">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a0b2e" />
+      <stop offset="48%" stop-color="#9a3412" />
+      <stop offset="100%" stop-color="#1c0d08" />
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="45%" stop-color="#f97316" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#1a0b2e" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#sky)" />
+  <circle cx="300" cy="300" r="250" fill="url(#sun)" />
+  <circle cx="300" cy="300" r="105" fill="#fbbf24" opacity="0.9" />
+  <polygon points="0,800 0,560 120,460 220,540 310,430 430,520 530,450 600,520 600,800" fill="#140905" />
+  <g transform="translate(300 330)">
+    <rect x="-8" y="-110" width="16" height="200" rx="6" fill="#090402" stroke="#fde047" stroke-width="2.5" />
+    <circle cx="0" cy="105" r="38" fill="#090402" stroke="#f59e0b" stroke-width="4" />
+    <circle cx="0" cy="-120" r="14" fill="#fde047" />
+  </g>
+  <g fill="#fef08a" opacity="0.75">
+    <circle cx="140" cy="180" r="3" />
+    <circle cx="450" cy="150" r="2.5" />
+    <circle cx="195" cy="240" r="2" />
+    <circle cx="410" cy="225" r="3" />
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Fiery mass action drama poster artwork">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#190505" />
+      <stop offset="50%" stop-color="#7f1d1d" />
+      <stop offset="100%" stop-color="#1c0a04" />
+    </linearGradient>
+    <radialGradient id="blaze" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.95" />
+      <stop offset="55%" stop-color="#dc2626" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#190505" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)" />
+  <circle cx="300" cy="340" r="260" fill="url(#blaze)" />
+  <path d="M120,800 L180,520 L250,470 L350,470 L420,520 L480,800 Z" fill="#0d0303" />
+  <circle cx="300" cy="390" r="46" fill="#0d0303" />
+  <path d="M220,380 Q300,320 380,380" fill="none" stroke="#fdba74" stroke-width="5" opacity="0.6" />
+  <g fill="#fb923c" opacity="0.8">
+    <circle cx="150" cy="250" r="4" />
+    <circle cx="445" cy="215" r="5" />
+    <circle cx="230" cy="175" r="3" />
+    <circle cx="380" cy="290" r="4" />
+    <circle cx="195" cy="435" r="3.5" />
+    <circle cx="420" cy="445" r="3" />
+  </g>
+</svg>

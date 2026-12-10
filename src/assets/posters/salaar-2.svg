@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Dark industrial fortress sequel poster">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#05070e" />
+      <stop offset="55%" stop-color="#1e1b2e" />
+      <stop offset="100%" stop-color="#1f0a09" />
+    </linearGradient>
+    <radialGradient id="fire" cx="50%" cy="40%" r="45%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.9" />
+      <stop offset="55%" stop-color="#991b1b" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#05070e" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)" />
+  <circle cx="300" cy="310" r="245" fill="url(#fire)" />
+  <polygon points="40,800 95,430 165,430 195,800" fill="#090b12" />
+  <polygon points="405,800 435,430 505,430 560,800" fill="#090b12" />
+  <path d="M230,800 L265,410 L335,410 L370,800 Z" fill="#040509" />
+  <circle cx="300" cy="370" r="30" fill="#040509" />
+  <path d="M160,260 L440,260" stroke="#fb923c" stroke-width="4" opacity="0.5" />
+</svg>

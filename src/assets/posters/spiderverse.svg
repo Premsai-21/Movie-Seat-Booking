@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Multiverse action skyline artwork">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#09071a" />
+      <stop offset="50%" stop-color="#260b3d" />
+      <stop offset="100%" stop-color="#0b1f3a" />
+    </linearGradient>
+    <radialGradient id="portal" cx="50%" cy="38%" r="42%">
+      <stop offset="0%" stop-color="#ff2e93" stop-opacity="0.9" />
+      <stop offset="45%" stop-color="#8b5cf6" stop-opacity="0.55" />
+      <stop offset="78%" stop-color="#06b6d4" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#09071a" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="halftone" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.5" fill="#ffffff" fill-opacity="0.08" />
+    </pattern>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)" />
+  <rect width="600" height="800" fill="url(#halftone)" />
+  <circle cx="300" cy="300" r="245" fill="url(#portal)" />
+  <circle cx="300" cy="300" r="185" fill="none" stroke="#ff2e93" stroke-width="5" stroke-dasharray="28 14" opacity="0.85" />
+  <circle cx="300" cy="300" r="152" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="18 10" opacity="0.85" />
+  <circle cx="300" cy="300" r="115" fill="none" stroke="#facc15" stroke-width="2" opacity="0.7" />
+  <!-- Stylized skyline -->
+  <g fill="#070512">
+    <rect x="0" y="540" width="75" height="260" />
+    <rect x="70" y="480" width="85" height="320" />
+    <rect x="150" y="560" width="70" height="240" />
+    <rect x="215" y="450" width="95" height="350" />
+    <rect x="305" y="510" width="80" height="290" />
+    <rect x="380" y="430" width="95" height="370" />
+    <rect x="470" y="520" width="130" height="280" />
+  </g>
+  <!-- Neon building edge highlights -->
+  <g stroke="#22d3ee" stroke-width="2" opacity="0.55">
+    <line x1="70" y1="480" x2="70" y2="800" />
+    <line x1="215" y1="450" x2="215" y2="800" />
+    <line x1="380" y1="430" x2="380" y2="800" />
+  </g>
+  <g stroke="#ff2e93" stroke-width="2" opacity="0.55">
+    <line x1="155" y1="480" x2="155" y2="800" />
+    <line x1="310" y1="450" x2="310" y2="800" />
+    <line x1="475" y1="430" x2="475" y2="800" />
+  </g>
+  <!-- Web line & leaping hero silhouette -->
+  <line x1="300" y1="0" x2="300" y2="275" stroke="#e2e8f0" stroke-width="2" opacity="0.7" />
+  <g transform="translate(300 295)">
+    <ellipse cx="0" cy="-12" rx="18" ry="22" fill="#09071a" stroke="#ff2e93" stroke-width="2.5" />
+    <path d="M-9,-16 L-2,-11 L-9,-8 Z" fill="#f8fafc" />
+    <path d="M9,-16 L2,-11 L9,-8 Z" fill="#f8fafc" />
+    <path d="M-16,10 Q0,38 18,12 L28,45 L10,55 L0,35 L-12,58 L-28,44 Z" fill="#09071a" stroke="#22d3ee" stroke-width="2" />
+    <path d="M-16,10 L-44,-14 M18,12 L46,-18" stroke="#ff2e93" stroke-width="5" stroke-linecap="round" />
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Coastal action poster artwork">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#050814" />
+      <stop offset="55%" stop-color="#2b0912" />
+      <stop offset="100%" stop-color="#0b1320" />
+    </linearGradient>
+    <radialGradient id="moon" cx="50%" cy="32%" r="36%">
+      <stop offset="0%" stop-color="#ff4d4d" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#991b1b" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#050814" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#sky)" />
+  <circle cx="300" cy="255" r="210" fill="url(#moon)" />
+  <circle cx="300" cy="255" r="92" fill="#dc2626" opacity="0.85" />
+  <path d="M0,520 Q150,475 300,520 T600,510 L600,800 L0,800 Z" fill="#090d1a" />
+  <path d="M0,585 Q160,545 320,590 T600,575 L600,800 L0,800 Z" fill="#18080e" opacity="0.9" />
+  <path d="M0,650 Q180,620 350,660 T600,645 L600,800 L0,800 Z" fill="#04060c" />
+  <g stroke="#fca5a5" stroke-width="3" opacity="0.4">
+    <line x1="220" y1="535" x2="380" y2="535" />
+    <line x1="250" y1="560" x2="350" y2="560" />
+  </g>
+  <path d="M265,525 L285,370 L315,370 L335,525 Z" fill="#05070e" />
+  <circle cx="300" cy="340" r="22" fill="#05070e" />
+  <line x1="215" y1="265" x2="385" y2="545" stroke="#ef4444" stroke-width="6" stroke-linecap="round" opacity="0.8" />
+  <line x1="385" y1="265" x2="215" y2="545" stroke="#fca5a5" stroke-width="4" stroke-linecap="round" opacity="0.7" />
+</svg>
