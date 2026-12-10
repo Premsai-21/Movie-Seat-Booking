@@ -1,19 +1,82 @@
-# React + Vite
+# ShowTime – Movie Seat Booking
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+ShowTime is a modern movie ticket booking web application built with React and Vite. Users can browse movies, select theaters and showtimes, choose seats, apply coupon offers, complete a demo payment, and view booking history. It also includes an admin dashboard for managing movies, users, bookings, and offers.
 
-Currently, two official plugins are available:
+**Live Demo:** [https://movie-seat-booking-red.vercel.app/](https://movie-seat-booking-red.vercel.app/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+### User Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- User login and quick demo login
+- Browse now-playing and upcoming movies
+- Search and filter the movie catalog
+- Select a city, theater, language, date, and showtime
+- Interactive seat selection
+- Gold, Platinum, and Recliner seat categories
+- Available, occupied, and selected seat states
+- Quick seat selection
+- Booking summary with seat-tier pricing
+- UPI, card, and wallet payment options
+- Flat and percentage coupon discounts
+- Booking confirmation ticket
+- Booking history
+- Cancel bookings and release seats
 
-## Expanding the ESLint configuration
+### Admin Features
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- Add, edit, delete, and reset movies
+- Manage now-playing and upcoming shows
+- View and filter registered users
+- View, search, and cancel bookings
+- Add, enable, pause, delete, and reset coupons
+- Monitor movies, users, active offers, and revenue
 
+## Tech Stack
 
-Live Server https://movie-seat-booking-red.vercel.app/
+- React 19
+- Vite 8
+- JavaScript
+- CSS
+- Browser Local Storage
+- ESLint
+
+## Project Structure
+
+```text
+.
+├── public/
+├── src/
+│   ├── assets/
+│   │   └── posters/
+│   ├── components/
+│   │   ├── AdminDashboard.jsx
+│   │   ├── BookingHistoryPage.jsx
+│   │   ├── BookingModal.jsx
+│   │   ├── BookingSummary.jsx
+│   │   ├── Header.jsx
+│   │   ├── LoginPage.jsx
+│   │   ├── MovieBooking.jsx
+│   │   ├── MovieSelector.jsx
+│   │   ├── MoviesPage.jsx
+│   │   ├── PaymentPage.jsx
+│   │   ├── SeatLegend.jsx
+│   │   ├── SeatMap.jsx
+│   │   └── ToastContainer.jsx
+│   ├── data/
+│   │   ├── movies.js
+│   │   ├── offers.js
+│   │   ├── seatLayout.js
+│   │   └── theaters.js
+│   ├── utils/
+│   │   ├── formatters.js
+│   │   └── storage.js
+│   ├── App.css
+│   ├── index.css
+│   ├── movieBooking.css
+│   └── main.jsx
+├── eslint.config.js
+├── index.html
+├── package.json
+├── vite.config.js
+└── README.md
