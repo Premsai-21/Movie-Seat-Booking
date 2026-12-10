@@ -41,6 +41,63 @@ ShowTime is a modern movie ticket booking web application built with React and V
 - Browser Local Storage
 - ESLint
 
+## Demo Credentials
+
+### User Login
+
+Enter a valid name and email address with a password containing at least four characters.
+
+Quick demo user:
+
+- Name: `Prem`
+- Email: `prem@showtime.in`
+
+### Admin Login
+
+- Email: `admin@showtime.in`
+- Password: `admin123`
+
+## Local Storage
+
+This project does not use a backend. It stores application data in the browser using `localStorage`.
+
+Saved data includes:
+
+- Selected and occupied seats
+- Movie catalog changes
+- Coupon and offer changes
+- Registered users
+- Booking records
+- Booking cancellations
+
+Data is stored separately for each browser or browser profile.
+
+## Booking Flow
+
+1. Sign in as a user.
+2. Browse now-playing or upcoming movies.
+3. Select a city and theater.
+4. Choose a language, date, and showtime.
+5. Select seats on the seat map.
+6. Review the booking details.
+7. Apply an eligible coupon.
+8. Enter contact and payment details.
+9. Confirm the booking and view the ticket.
+
+## Demo Notice
+
+Login and payment functionality is for demonstration purposes only. It does not authenticate with a backend or process real payments. Do not enter real card, UPI, or banking information.
+
+## Language Composition
+
+- JavaScript: 66.3%
+- CSS: 32.6%
+- HTML: 1.1%
+
+## License
+
+No license has been added to this project.
+
 ## Project Structure
 
 ```text
@@ -80,3 +137,4 @@ ShowTime is a modern movie ticket booking web application built with React and V
 ├── package.json
 ├── vite.config.js
 └── README.md
+
