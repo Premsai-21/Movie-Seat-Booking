@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
-import { moviesList } from '../data/movies.js'
-import { SEAT_PARTS } from '../data/seatLayout.js'
+import { getMovieLanguages, moviesList } from '../data/movies.js'
+import { defaultPaymentOffers } from '../data/offers.js'
+import { SEAT_META, SEAT_PARTS } from '../data/seatLayout.js'
 import { citiesList, getTheatersForCity } from '../data/theaters.js'
 import {
   firstDateKeyForMovie,
@@ -8,11 +9,26 @@ import {
   groupShowtimesByDate,
 } from '../utils/formatters.js'
 import {
+  addBookingRecord,
+  cancelAndRemoveBooking,
+  deleteRegisteredUser,
+  getAllBookings,
+  getBookingsForUser,
   getOccupied,
+  getRegisteredUsers,
   getSavedSelected,
+  loadMoviesCatalog,
+  loadOffersCatalog,
+  recordUserLogin,
+  resetMoviesCatalog,
+  resetOffersCatalog,
+  saveMoviesCatalog,
   saveOccupied,
+  saveOffersCatalog,
   saveSelected,
 } from '../utils/storage.js'
+import AdminDashboard from './AdminDashboard.jsx'
+import BookingHistoryPage from './BookingHistoryPage.jsx'
 import BookingModal from './BookingModal.jsx'
 import BookingSummary from './BookingSummary.jsx'
 import Header from './Header.jsx'
@@ -24,10 +40,10 @@ import SeatLegend from './SeatLegend.jsx'
 import SeatMap from './SeatMap.jsx'
 import ToastContainer from './ToastContainer.jsx'
 
-function loadAvailableSavedSeats(movieName, showtime, theaterId) {
+function loadAvailableSavedSeats(movieName, showtime, theaterId, language) {
   const keyTime = showtime || 'default'
-  const occupied = new Set(getOccupied(movieName, keyTime, theaterId))
-  const saved = getSavedSelected(movieName, keyTime, theaterId)
+  const occupied = new Set(getOccupied(movieName, keyTime, theaterId, language))
+  const saved = getSavedSelected(movieName, keyTime, theaterId, language)
   const next = saved.map(Number).filter((id) => !occupied.has(id))
   return Array.from(new Set(next)).sort((a, b) => a - b)
 }
@@ -42,16 +58,27 @@ function getFirstShowtimeForDate(movie, dateKey) {
   return firstKey ? groups[firstKey][0] : null
 }
 
-const initialMovie = moviesList[0]
+const defaultCatalog = loadMoviesCatalog(moviesList)
+const initialMovie = defaultCatalog[0]
 const initialDateKey = firstDateKeyForMovie(initialMovie)
 const initialShowtime = getFirstShowtimeForDate(initialMovie, initialDateKey)
+const initialLanguage = getMovieLanguages(initialMovie)[0]
 const initialCity = citiesList[0].city
 const initialTheaterId = citiesList[0].theaters[0].id
 
 export default function MovieBooking() {
   const [user, setUser] = useState(null)
-  /** 'login' | 'movies' | 'seats' | 'payment' */
+  /** 'login' | 'movies' | 'seats' | 'payment' | 'history' | 'admin' */
   const [step, setStep] = useState('login')
+
+  const [movies, setMovies] = useState(() => loadMoviesCatalog(moviesList))
+  const [offers, setOffers] = useState(() =>
+    loadOffersCatalog(defaultPaymentOffers),
+  )
+  const [registeredUsers, setRegisteredUsers] = useState(() =>
+    getRegisteredUsers(),
+  )
+  const [allBookings, setAllBookings] = useState(() => getAllBookings())
 
   const [currentCity, setCurrentCity] = useState(initialCity)
   const [currentTheaterId, setCurrentTheaterId] = useState(initialTheaterId)
@@ -59,6 +86,7 @@ export default function MovieBooking() {
   const [currentMovieName, setCurrentMovieName] = useState(
     initialMovie.movieName,
   )
+  const [selectedLanguage, setSelectedLanguage] = useState(initialLanguage)
   const [currentSelectedDate, setCurrentSelectedDate] = useState(initialDateKey)
   const [currentShowtime, setCurrentShowtime] = useState(initialShowtime)
   const [takenSeats, setTakenSeats] = useState(() =>
@@ -66,6 +94,7 @@ export default function MovieBooking() {
       initialMovie.movieName,
       initialShowtime,
       initialTheaterId,
+      initialLanguage,
     ),
   )
   const [userEmail, setUserEmail] = useState('')
@@ -87,8 +116,8 @@ export default function MovieBooking() {
   )
 
   const currentMovie = useMemo(
-    () => moviesList.find((m) => m.movieName === currentMovieName),
-    [currentMovieName],
+    () => movies.find((m) => m.movieName === currentMovieName) || movies[0],
+    [movies, currentMovieName],
   )
 
   const moviePrice = currentMovie?.price ?? 0
@@ -107,11 +136,24 @@ export default function MovieBooking() {
           currentMovieName,
           currentShowtime || 'default',
           currentTheaterId,
+          selectedLanguage,
         ),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [currentMovieName, currentShowtime, currentTheaterId, occupiedTick],
+    [
+      currentMovieName,
+      currentShowtime,
+      currentTheaterId,
+      selectedLanguage,
+      occupiedTick,
+    ],
   )
+
+  const userBookings = useMemo(() => {
+    if (!user?.email) return []
+    void allBookings
+    return getBookingsForUser(user.email)
+  }, [user, allBookings])
 
   const toggleSeat = useCallback(
     (seatId) => {
@@ -175,7 +217,7 @@ export default function MovieBooking() {
     if (!takenSeats.length) {
       return {
         kind: 'info',
-        text: 'Tap seats on the map or use Quick Pick to begin.',
+        text: 'Pick Gold, Platinum, or Recliner Sofa seats to begin.',
       }
     }
     return {
@@ -193,6 +235,16 @@ export default function MovieBooking() {
   const handleLogin = useCallback(
     (loggedInUser) => {
       setUser(loggedInUser)
+      if (loggedInUser.role === 'admin') {
+        setRegisteredUsers(getRegisteredUsers())
+        setAllBookings(getAllBookings())
+        setStep('admin')
+        showToast('Signed in to Admin Control Center.', 'info', 3000)
+        return
+      }
+      const updatedUsers = recordUserLogin(loggedInUser)
+      setRegisteredUsers(updatedUsers)
+      setAllBookings(getAllBookings())
       setUserEmail(loggedInUser.email)
       setStep('movies')
       showToast(`Welcome, ${loggedInUser.name}!`, 'info', 3000)
@@ -215,6 +267,7 @@ export default function MovieBooking() {
           currentShowtime,
           takenSeats,
           currentTheaterId,
+          selectedLanguage,
         )
       }
       const nextTheaters = getTheatersForCity(nextCity)
@@ -226,6 +279,7 @@ export default function MovieBooking() {
           currentMovieName,
           currentShowtime,
           nextTheaterId,
+          selectedLanguage,
         ),
       )
       setBookingMsgDismissed(false)
@@ -236,6 +290,7 @@ export default function MovieBooking() {
       currentMovieName,
       currentShowtime,
       currentTheaterId,
+      selectedLanguage,
       takenSeats,
       showToast,
     ],
@@ -250,6 +305,7 @@ export default function MovieBooking() {
           currentShowtime,
           takenSeats,
           currentTheaterId,
+          selectedLanguage,
         )
       }
       setCurrentTheaterId(nextTheaterId)
@@ -258,11 +314,50 @@ export default function MovieBooking() {
           currentMovieName,
           currentShowtime,
           nextTheaterId,
+          selectedLanguage,
         ),
       )
       setBookingMsgDismissed(false)
     },
-    [currentMovieName, currentShowtime, currentTheaterId, takenSeats],
+    [
+      currentMovieName,
+      currentShowtime,
+      currentTheaterId,
+      selectedLanguage,
+      takenSeats,
+    ],
+  )
+
+  const handleLanguageChange = useCallback(
+    (nextLang) => {
+      if (nextLang === selectedLanguage) return
+      if (currentShowtime) {
+        saveSelected(
+          currentMovieName,
+          currentShowtime,
+          takenSeats,
+          currentTheaterId,
+          selectedLanguage,
+        )
+      }
+      setSelectedLanguage(nextLang)
+      setTakenSeats(
+        loadAvailableSavedSeats(
+          currentMovieName,
+          currentShowtime,
+          currentTheaterId,
+          nextLang,
+        ),
+      )
+      setBookingMsgDismissed(false)
+    },
+    [
+      currentMovieName,
+      currentShowtime,
+      currentTheaterId,
+      selectedLanguage,
+      takenSeats,
+    ],
   )
 
   const handleMovieChange = useCallback(
@@ -273,21 +368,29 @@ export default function MovieBooking() {
           currentShowtime,
           takenSeats,
           currentTheaterId,
+          selectedLanguage,
         )
       }
-      const movieObj = moviesList.find((m) => m.movieName === name)
+      const movieObj = movies.find((m) => m.movieName === name)
       const nextDateKey = firstDateKeyForMovie(movieObj)
       const nextShowtime = getFirstShowtimeForDate(movieObj, nextDateKey)
       const nextTheaterId = preferredTheaterId || currentTheaterId
+      const nextLanguage = getMovieLanguages(movieObj)[0]
 
       if (preferredTheaterId) {
         setCurrentTheaterId(preferredTheaterId)
       }
       setCurrentMovieName(name)
+      setSelectedLanguage(nextLanguage)
       setCurrentSelectedDate(nextDateKey)
       setCurrentShowtime(nextShowtime)
       setTakenSeats(
-        loadAvailableSavedSeats(name, nextShowtime, nextTheaterId),
+        loadAvailableSavedSeats(
+          name,
+          nextShowtime,
+          nextTheaterId,
+          nextLanguage,
+        ),
       )
       setBookingMsgDismissed(false)
 
@@ -295,7 +398,14 @@ export default function MovieBooking() {
         setStep('seats')
       }
     },
-    [currentMovieName, currentShowtime, currentTheaterId, takenSeats],
+    [
+      movies,
+      currentMovieName,
+      currentShowtime,
+      currentTheaterId,
+      selectedLanguage,
+      takenSeats,
+    ],
   )
 
   const handleDateChange = useCallback(
@@ -315,6 +425,7 @@ export default function MovieBooking() {
             currentShowtime,
             takenSeats,
             currentTheaterId,
+            selectedLanguage,
           )
         }
         setCurrentShowtime(nextShowtime)
@@ -323,6 +434,7 @@ export default function MovieBooking() {
             currentMovieName,
             nextShowtime,
             currentTheaterId,
+            selectedLanguage,
           ),
         )
       }
@@ -335,6 +447,7 @@ export default function MovieBooking() {
       currentMovieName,
       currentShowtime,
       currentTheaterId,
+      selectedLanguage,
       takenSeats,
     ],
   )
@@ -348,21 +461,39 @@ export default function MovieBooking() {
           currentShowtime,
           takenSeats,
           currentTheaterId,
+          selectedLanguage,
         )
       }
       setCurrentShowtime(iso)
       setTakenSeats(
-        loadAvailableSavedSeats(currentMovieName, iso, currentTheaterId),
+        loadAvailableSavedSeats(
+          currentMovieName,
+          iso,
+          currentTheaterId,
+          selectedLanguage,
+        ),
       )
       setBookingMsgDismissed(false)
     },
-    [currentMovieName, currentShowtime, currentTheaterId, takenSeats],
+    [
+      currentMovieName,
+      currentShowtime,
+      currentTheaterId,
+      selectedLanguage,
+      takenSeats,
+    ],
   )
 
   const handleCancelSeats = () => {
     setTakenSeats([])
     if (currentShowtime) {
-      saveSelected(currentMovieName, currentShowtime, [], currentTheaterId)
+      saveSelected(
+        currentMovieName,
+        currentShowtime,
+        [],
+        currentTheaterId,
+        selectedLanguage,
+      )
     }
     setBookingMsgDismissed(false)
   }
@@ -383,18 +514,25 @@ export default function MovieBooking() {
       currentShowtime,
       takenSeats,
       currentTheaterId,
+      selectedLanguage,
     )
     setStep('payment')
   }
 
   const handlePaymentSuccess = ({
     paymentMethod,
+    seatTiers,
     couponCode,
     discountAmount,
     grandTotal,
   }) => {
     const occupied = new Set(
-      getOccupied(currentMovieName, currentShowtime, currentTheaterId),
+      getOccupied(
+        currentMovieName,
+        currentShowtime,
+        currentTheaterId,
+        selectedLanguage,
+      ),
     )
     const bookedSeats = [...takenSeats].sort((a, b) => a - b)
     bookedSeats.forEach((id) => occupied.add(id))
@@ -403,6 +541,7 @@ export default function MovieBooking() {
       currentShowtime,
       Array.from(occupied),
       currentTheaterId,
+      selectedLanguage,
     )
     setOccupiedTick((n) => n + 1)
 
@@ -410,33 +549,168 @@ export default function MovieBooking() {
       ? `${currentTheater.name}, ${currentTheater.area} (${currentCity})`
       : currentCity
 
-    const bookingId = `ST-${Date.now().toString(36).toUpperCase().slice(-6)}`
-    const msg = `${currentMovie?.isUpcoming ? 'Advance booking' : 'Payment'} successful! ${currentMovieName} at ${currentTheater?.name || currentCity} (${bookedSeats.map((s) => '#' + s).join(', ')}) — ${formatCurrency(grandTotal)}`
-    showToast(msg, 'success', 6000)
+    const derivedTiers =
+      seatTiers?.length > 0
+        ? seatTiers
+        : Array.from(
+            new Set(
+              bookedSeats.map((id) => SEAT_META[id]?.tierName || 'Gold'),
+            ),
+          )
 
-    setConfirmedTicket({
+    const bookingId = `ST-${Date.now().toString(36).toUpperCase().slice(-6)}`
+    const ticketRecord = {
       bookingId,
+      userName: user?.name || 'Guest',
+      userEmail: user?.email || userEmail.trim(),
       movieName: currentMovieName,
+      genre: currentMovie?.genre || '',
       poster: currentMovie?.poster,
       format: currentMovie?.format || '2D',
-      language: currentMovie?.language || 'Original',
+      language: selectedLanguage,
       isUpcoming: !!currentMovie?.isUpcoming,
+      theaterId: currentTheaterId,
       venue: venueLabel,
       showtime: currentShowtime,
       seats: bookedSeats,
+      seatTiers: derivedTiers,
       total: grandTotal,
       paymentMethod,
       couponCode,
       discountAmount,
       email: userEmail.trim(),
       phone: userPhone.trim(),
-    })
+      createdAt: new Date().toISOString(),
+    }
 
-    saveSelected(currentMovieName, currentShowtime, [], currentTheaterId)
+    const updatedBookings = addBookingRecord(ticketRecord)
+    setAllBookings(updatedBookings)
+
+    const msg = `${currentMovie?.isUpcoming ? 'Advance booking' : 'Payment'} successful! ${currentMovieName} (${selectedLanguage}) booked — ${formatCurrency(grandTotal)}`
+    showToast(msg, 'success', 6000)
+
+    setConfirmedTicket(ticketRecord)
+
+    saveSelected(
+      currentMovieName,
+      currentShowtime,
+      [],
+      currentTheaterId,
+      selectedLanguage,
+    )
     setTakenSeats([])
     setBookingMsgDismissed(false)
     setStep('seats')
   }
+
+  /* ---- ADMIN SHOW, USER, BOOKING & OFFER HANDLERS ---- */
+  const handleAddMovie = useCallback(
+    (newMovie) => {
+      const next = [newMovie, ...movies]
+      setMovies(next)
+      saveMoviesCatalog(next)
+      showToast(`Added "${newMovie.movieName}" to catalog.`, 'success', 3500)
+    },
+    [movies, showToast],
+  )
+
+  const handleUpdateMovie = useCallback(
+    (updatedMovie) => {
+      const next = movies.map((m) =>
+        m.id === updatedMovie.id ? updatedMovie : m,
+      )
+      setMovies(next)
+      saveMoviesCatalog(next)
+      showToast(`Updated "${updatedMovie.movieName}".`, 'success', 3500)
+    },
+    [movies, showToast],
+  )
+
+  const handleDeleteMovie = useCallback(
+    (movieId) => {
+      if (movies.length <= 1) {
+        showToast('Cannot delete the last remaining movie.', 'warning', 3000)
+        return
+      }
+      const target = movies.find((m) => m.id === movieId)
+      const next = movies.filter((m) => m.id !== movieId)
+      setMovies(next)
+      saveMoviesCatalog(next)
+      if (target && target.movieName === currentMovieName) {
+        const fallback = next[0]
+        setCurrentMovieName(fallback.movieName)
+        setSelectedLanguage(getMovieLanguages(fallback)[0])
+      }
+      showToast(`Deleted "${target?.movieName || 'Show'}".`, 'info', 3500)
+    },
+    [movies, currentMovieName, showToast],
+  )
+
+  const handleResetCatalog = useCallback(() => {
+    const next = resetMoviesCatalog(moviesList)
+    setMovies(next)
+    showToast('Reset movie catalog to defaults.', 'info', 3000)
+  }, [showToast])
+
+  const handleDeleteUser = useCallback(
+    (email) => {
+      const next = deleteRegisteredUser(email)
+      setRegisteredUsers(next)
+      showToast(`Removed user ${email}.`, 'info', 3000)
+    },
+    [showToast],
+  )
+
+  const handleCancelBooking = useCallback(
+    (bookingId) => {
+      const next = cancelAndRemoveBooking(bookingId)
+      setAllBookings(next)
+      setOccupiedTick((n) => n + 1)
+      showToast(
+        `Cancelled ${bookingId} and freed occupied seats.`,
+        'info',
+        3500,
+      )
+    },
+    [showToast],
+  )
+
+  const handleAddOffer = useCallback(
+    (offer) => {
+      const next = [offer, ...offers]
+      setOffers(next)
+      saveOffersCatalog(next)
+      showToast(`Added coupon ${offer.code}.`, 'success', 3000)
+    },
+    [offers, showToast],
+  )
+
+  const handleToggleOffer = useCallback(
+    (code) => {
+      const next = offers.map((o) =>
+        o.code === code ? { ...o, active: o.active === false } : o,
+      )
+      setOffers(next)
+      saveOffersCatalog(next)
+    },
+    [offers],
+  )
+
+  const handleDeleteOffer = useCallback(
+    (code) => {
+      const next = offers.filter((o) => o.code !== code)
+      setOffers(next)
+      saveOffersCatalog(next)
+      showToast(`Deleted coupon ${code}.`, 'info', 3000)
+    },
+    [offers, showToast],
+  )
+
+  const handleResetOffers = useCallback(() => {
+    const next = resetOffersCatalog(defaultPaymentOffers)
+    setOffers(next)
+    showToast('Reset offers to defaults.', 'info', 3000)
+  }, [showToast])
 
   return (
     <>
@@ -445,6 +719,7 @@ export default function MovieBooking() {
         step={step}
         cities={citiesList}
         currentCity={currentCity}
+        userBookingsCount={userBookings.length}
         onCityChange={handleCityChange}
         onNavigateStep={(target) => setStep(target)}
         onLogout={handleLogout}
@@ -452,9 +727,37 @@ export default function MovieBooking() {
 
       {step === 'login' && <LoginPage onLogin={handleLogin} />}
 
+      {step === 'admin' && user?.role === 'admin' && (
+        <AdminDashboard
+          movies={movies}
+          offers={offers}
+          users={registeredUsers}
+          bookings={allBookings}
+          onAddMovie={handleAddMovie}
+          onUpdateMovie={handleUpdateMovie}
+          onDeleteMovie={handleDeleteMovie}
+          onResetCatalog={handleResetCatalog}
+          onDeleteUser={handleDeleteUser}
+          onCancelBooking={handleCancelBooking}
+          onAddOffer={handleAddOffer}
+          onToggleOffer={handleToggleOffer}
+          onDeleteOffer={handleDeleteOffer}
+          onResetOffers={handleResetOffers}
+          onOpenStorefront={() => setStep('movies')}
+        />
+      )}
+
+      {step === 'history' && user && (
+        <BookingHistoryPage
+          user={user}
+          bookings={userBookings}
+          onBackToMovies={() => setStep('movies')}
+        />
+      )}
+
       {step === 'movies' && user && (
         <MoviesPage
-          movies={moviesList}
+          movies={movies}
           user={user}
           currentCity={currentCity}
           theaters={theaters}
@@ -480,9 +783,10 @@ export default function MovieBooking() {
             <div className="container">
               <div className="leftCont">
                 <div className="leftMainCont">
-                  <SeatLegend />
+                  <SeatLegend basePrice={moviePrice} />
                   <SeatMap
                     seatParts={SEAT_PARTS}
+                    basePrice={moviePrice}
                     occupiedIds={occupiedIds}
                     selectedSeats={takenSeats}
                     onToggleSeat={toggleSeat}
@@ -494,8 +798,9 @@ export default function MovieBooking() {
                 <div className="confirmCont">
                   <MovieSelector
                     currentMovie={currentMovie}
-                    currentMovieName={currentMovieName}
+                    currentMovieName={currentMovie?.movieName}
                     moviePrice={moviePrice}
+                    selectedLanguage={selectedLanguage}
                     currentCity={currentCity}
                     theaters={theaters}
                     currentTheater={currentTheater}
@@ -506,6 +811,7 @@ export default function MovieBooking() {
                     showtimeGroups={showtimeGroups}
                     occupiedCount={occupiedIds.size}
                     occupiedTick={occupiedTick}
+                    onLanguageChange={handleLanguageChange}
                     onTheaterChange={handleTheaterChange}
                     onDateChange={handleDateChange}
                     onShowtimeClick={handleShowtimeClick}
@@ -533,6 +839,8 @@ export default function MovieBooking() {
       {step === 'payment' && user && (
         <PaymentPage
           movie={currentMovie}
+          offers={offers}
+          selectedLanguage={selectedLanguage}
           currentCity={currentCity}
           theater={currentTheater}
           showtime={currentShowtime}

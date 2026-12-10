@@ -1,4 +1,9 @@
-import { SEAT_META } from '../data/seatLayout.js'
+import {
+  calculateSeatsSubtotal,
+  getTierSeatPrice,
+  SEAT_META,
+  SEAT_TIERS,
+} from '../data/seatLayout.js'
 import { formatCurrency } from '../utils/formatters.js'
 
 export default function BookingSummary({
@@ -13,8 +18,24 @@ export default function BookingSummary({
   bookingMsgDismissed,
   onDismissMsg,
 }) {
-  const totalAmount = moviePrice * takenSeats.length
   const sortedSeats = [...takenSeats].sort((a, b) => a - b)
+  const totalAmount = calculateSeatsSubtotal(sortedSeats, moviePrice, SEAT_META)
+
+  const tierBreakdown = ['gold', 'platinum', 'recliner']
+    .map((tierKey) => {
+      const count = sortedSeats.filter(
+        (id) => (SEAT_META[id]?.tierKey || 'gold') === tierKey,
+      ).length
+      if (!count) return null
+      const unitPrice = getTierSeatPrice(moviePrice, tierKey)
+      return {
+        tierKey,
+        name: SEAT_TIERS[tierKey].name,
+        count,
+        unitPrice,
+      }
+    })
+    .filter(Boolean)
 
   return (
     <div className="rightBottomCont">
@@ -47,8 +68,11 @@ export default function BookingSummary({
           ) : (
             sortedSeats.map((seatId) => {
               const meta = SEAT_META[seatId]
+              const tierKey = meta?.tierKey || 'gold'
+              const price = getTierSeatPrice(moviePrice, tierKey)
+              const shortPrice = formatCurrency(price).replace(/\.00$/, '')
               const label = meta
-                ? `${meta.rowLabel}-${seatId}${meta.isVip ? ' VIP' : ''}`
+                ? `${meta.rowLabel}-${seatId} • ${meta.tierShortName} (${shortPrice})`
                 : `#${seatId}`
               return (
                 <button
@@ -75,9 +99,14 @@ export default function BookingSummary({
             <strong id="numberOfSeat">{takenSeats.length}</strong>{' '}
             {takenSeats.length === 1 ? 'Ticket' : 'Tickets'}
           </span>
-          {takenSeats.length > 0 && (
+          {tierBreakdown.length > 0 && (
             <div className="summaryUnitHint">
-              {takenSeats.length} × {formatCurrency(moviePrice)}
+              {tierBreakdown
+                .map(
+                  (t) =>
+                    `${t.count}× ${t.name} (${formatCurrency(t.unitPrice).replace(/\.00$/, '')})`,
+                )
+                .join(' + ')}
             </div>
           )}
         </div>

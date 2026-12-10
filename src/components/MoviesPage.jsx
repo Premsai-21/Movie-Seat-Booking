@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { getMovieLanguages } from '../data/movies.js'
 import { formatCurrency } from '../utils/formatters.js'
 
 export default function MoviesPage({
@@ -21,25 +22,29 @@ export default function MoviesPage({
   )
 
   const filterChips = useMemo(() => {
-    const base = ['All', 'Telugu', 'Hindi', 'English']
+    const langs = new Set()
     const genres = new Set()
-    nowShowingMovies.forEach((m) => {
+    movies.forEach((m) => {
+      getMovieLanguages(m).forEach((l) => langs.add(l))
       m.genre.split('•').forEach((g) => genres.add(g.trim()))
     })
-    return [...base, ...Array.from(genres)]
-  }, [nowShowingMovies])
+    return ['All', ...Array.from(langs), ...Array.from(genres)]
+  }, [movies])
 
   const matchesSearchAndFilter = (m) => {
     const q = query.trim().toLowerCase()
+    const movieLangs = getMovieLanguages(m)
     const matchesFilter =
       selectedFilter === 'All' ||
-      m.genre.toLowerCase().includes(selectedFilter.toLowerCase()) ||
-      m.language.toLowerCase().includes(selectedFilter.toLowerCase())
+      movieLangs.some(
+        (l) => l.toLowerCase() === selectedFilter.toLowerCase(),
+      ) ||
+      m.genre.toLowerCase().includes(selectedFilter.toLowerCase())
     const matchesQuery =
       !q ||
       m.movieName.toLowerCase().includes(q) ||
       m.genre.toLowerCase().includes(q) ||
-      m.language.toLowerCase().includes(q)
+      movieLangs.join(' ').toLowerCase().includes(q)
     return matchesFilter && matchesQuery
   }
 
@@ -67,7 +72,7 @@ export default function MoviesPage({
           <h2>Now Showing &amp; Advance Bookings in {currentCity}</h2>
           <p>
             Screening across {theaters.map((t) => t.name).join(', ')}. Click any
-            movie to pick your theater, showtime, and seats.
+            movie to pick your language, theater, showtime, and seats.
           </p>
         </div>
       </section>
@@ -118,6 +123,7 @@ export default function MoviesPage({
           <div className="movieCatalogGrid">
             {filteredNowShowing.map((movie, idx) => {
               const theater = theaterForIndex(idx)
+              const langs = getMovieLanguages(movie)
               return (
                 <button
                   key={movie.id}
@@ -140,9 +146,14 @@ export default function MoviesPage({
 
                   <div className="posterCardBody catalogCardBody">
                     <h3 className="posterTitle">{movie.movieName}</h3>
-                    <p className="posterMeta">
-                      {movie.genre} • {movie.language}
-                    </p>
+                    <p className="posterMeta">{movie.genre}</p>
+                    <div className="posterLangRow">
+                      {langs.map((l) => (
+                        <span key={l} className="langTagChip">
+                          {l}
+                        </span>
+                      ))}
+                    </div>
                     {theater && (
                       <p className="posterTheaterLine">
                         📍 {theater.name} • {theater.area}
@@ -182,6 +193,7 @@ export default function MoviesPage({
           <div className="movieCatalogGrid">
             {filteredUpcoming.map((movie, idx) => {
               const theater = theaterForIndex(idx)
+              const langs = getMovieLanguages(movie)
               return (
                 <button
                   key={movie.id}
@@ -206,9 +218,14 @@ export default function MoviesPage({
 
                   <div className="posterCardBody catalogCardBody">
                     <h3 className="posterTitle">{movie.movieName}</h3>
-                    <p className="posterMeta">
-                      {movie.genre} • {movie.language}
-                    </p>
+                    <p className="posterMeta">{movie.genre}</p>
+                    <div className="posterLangRow">
+                      {langs.map((l) => (
+                        <span key={l} className="langTagChip">
+                          {l}
+                        </span>
+                      ))}
+                    </div>
                     {theater && (
                       <p className="posterTheaterLine">
                         📍 {theater.name} • {theater.area}

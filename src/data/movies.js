@@ -30,6 +30,20 @@ import tilluSquarePoster from '../assets/posters/tillu-square.svg'
 import toxicPoster from '../assets/posters/toxic.svg'
 import vishwambharaPoster from '../assets/posters/vishwambhara.svg'
 
+export function getMovieLanguages(movie) {
+  if (!movie) return ['Telugu']
+  if (Array.isArray(movie.languages) && movie.languages.length) {
+    return movie.languages
+  }
+  if (typeof movie.language === 'string' && movie.language.trim()) {
+    return movie.language
+      .split('/')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  }
+  return ['Telugu']
+}
+
 export const moviesList = [
   {
     id: 'pushpa-2',

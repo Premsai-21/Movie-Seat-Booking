@@ -3,6 +3,7 @@ export default function Header({
   step,
   cities,
   currentCity,
+  userBookingsCount,
   onCityChange,
   onNavigateStep,
   onLogout,
@@ -20,7 +21,7 @@ export default function Header({
           </div>
         </div>
 
-        {user && (
+        {user && user.role !== 'admin' && (
           <nav className="stepNav" aria-label="Booking progress">
             <button
               type="button"
@@ -35,7 +36,7 @@ export default function Header({
             <button
               type="button"
               className={`stepNavItem${step === 'seats' ? ' active' : ''}`}
-              disabled={step === 'movies'}
+              disabled={step === 'movies' || step === 'history'}
               onClick={() => onNavigateStep('seats')}
             >
               2. Seats
@@ -53,20 +54,42 @@ export default function Header({
 
         {user && (
           <div className="headerUserActions">
-            <label className="citySelectorPill" aria-label="Select city">
-              <span aria-hidden="true">📍</span>
-              <select
-                value={currentCity}
-                onChange={(e) => onCityChange(e.target.value)}
-                aria-label="Select location"
+            {user.role === 'admin' ? (
+              <button
+                type="button"
+                className={`historyHeaderBtn${step === 'admin' ? ' active' : ''}`}
+                onClick={() =>
+                  onNavigateStep(step === 'admin' ? 'movies' : 'admin')
+                }
               >
-                {cities.map((c) => (
-                  <option key={c.city} value={c.city}>
-                    {c.city}
-                  </option>
-                ))}
-              </select>
-            </label>
+                {step === 'admin' ? 'Preview Storefront' : '← Admin Dashboard'}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={`historyHeaderBtn${step === 'history' ? ' active' : ''}`}
+                  onClick={() => onNavigateStep('history')}
+                >
+                  🎟️ My Bookings ({userBookingsCount})
+                </button>
+
+                <label className="citySelectorPill" aria-label="Select city">
+                  <span aria-hidden="true">📍</span>
+                  <select
+                    value={currentCity}
+                    onChange={(e) => onCityChange(e.target.value)}
+                    aria-label="Select location"
+                  >
+                    {cities.map((c) => (
+                      <option key={c.city} value={c.city}>
+                        {c.city}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
 
             <div className="headerStatusPill">
               <span className="headerStatusDot" aria-hidden="true" />

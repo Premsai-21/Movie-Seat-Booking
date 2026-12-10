@@ -1,5 +1,11 @@
 import { useMemo, useState } from 'react'
-import { paymentOffers } from '../data/offers.js'
+import { evaluateOfferDiscount } from '../data/offers.js'
+import {
+  calculateSeatsSubtotal,
+  getTierSeatPrice,
+  SEAT_META,
+  SEAT_TIERS,
+} from '../data/seatLayout.js'
 import {
   formatCurrency,
   formatDateLabel,
@@ -10,6 +16,8 @@ const CONVENIENCE_FEE_PER_TICKET = 25
 
 export default function PaymentPage({
   movie,
+  offers,
+  selectedLanguage,
   currentCity,
   theater,
   showtime,
@@ -33,20 +41,54 @@ export default function PaymentPage({
   const [couponMessage, setCouponMessage] = useState(null)
   const [error, setError] = useState('')
 
-  const ticketSubtotal = (movie?.price ?? 0) * selectedSeats.length
-  const convenienceFee = CONVENIENCE_FEE_PER_TICKET * selectedSeats.length
+  const basePrice = movie?.price ?? 0
+  const sortedSeats = useMemo(
+    () => [...selectedSeats].sort((a, b) => a - b),
+    [selectedSeats],
+  )
+  const ticketSubtotal = calculateSeatsSubtotal(
+    sortedSeats,
+    basePrice,
+    SEAT_META,
+  )
+  const convenienceFee = CONVENIENCE_FEE_PER_TICKET * sortedSeats.length
+
+  const tierBreakdown = useMemo(() => {
+    return ['gold', 'platinum', 'recliner']
+      .map((tierKey) => {
+        const seatsInTier = sortedSeats.filter(
+          (id) => (SEAT_META[id]?.tierKey || 'gold') === tierKey,
+        )
+        if (!seatsInTier.length) return null
+        const unitPrice = getTierSeatPrice(basePrice, tierKey)
+        return {
+          tierKey,
+          name: SEAT_TIERS[tierKey].name,
+          count: seatsInTier.length,
+          unitPrice,
+          total: unitPrice * seatsInTier.length,
+        }
+      })
+      .filter(Boolean)
+  }, [sortedSeats, basePrice])
+
+  const activeOffers = useMemo(
+    () => offers.filter((o) => o.active !== false),
+    [offers],
+  )
 
   const activeOffer = useMemo(
-    () => paymentOffers.find((o) => o.code === appliedCouponCode) || null,
-    [appliedCouponCode],
+    () => activeOffers.find((o) => o.code === appliedCouponCode) || null,
+    [activeOffers, appliedCouponCode],
   )
 
   const discountAmount = useMemo(() => {
     if (!activeOffer) return 0
-    return activeOffer.computeDiscount(
+    return evaluateOfferDiscount(
+      activeOffer,
       ticketSubtotal,
       convenienceFee,
-      selectedSeats.length,
+      sortedSeats.length,
       movie,
       paymentMethod,
     )
@@ -54,7 +96,7 @@ export default function PaymentPage({
     activeOffer,
     ticketSubtotal,
     convenienceFee,
-    selectedSeats.length,
+    sortedSeats.length,
     movie,
     paymentMethod,
   ])
@@ -67,11 +109,11 @@ export default function PaymentPage({
       setCouponMessage({ kind: 'warning', text: 'Enter a promo code first.' })
       return
     }
-    const offer = paymentOffers.find((o) => o.code === code)
+    const offer = activeOffers.find((o) => o.code === code)
     if (!offer) {
       setCouponMessage({
         kind: 'warning',
-        text: `Coupon "${code}" is invalid.`,
+        text: `Coupon "${code}" is invalid or inactive.`,
       })
       return
     }
@@ -81,10 +123,11 @@ export default function PaymentPage({
       setPaymentMethod(offer.requiresMethod)
     }
 
-    const savings = offer.computeDiscount(
+    const savings = evaluateOfferDiscount(
+      offer,
       ticketSubtotal,
       convenienceFee,
-      selectedSeats.length,
+      sortedSeats.length,
       movie,
       effectiveMethod,
     )
@@ -145,6 +188,7 @@ export default function PaymentPage({
             : walletName,
       ticketSubtotal,
       convenienceFee,
+      seatTiers: tierBreakdown.map((t) => t.name),
       couponCode: discountAmount > 0 ? appliedCouponCode : '',
       discountAmount,
       grandTotal,
@@ -160,7 +204,6 @@ export default function PaymentPage({
       </div>
 
       <div className="paymentLayout">
-        {/* Left: Order Summary + Coupons & Offers */}
         <div className="paymentLeftCol">
           <section className="paymentSummaryCard" aria-label="Booking details">
             <h2 className="paymentSectionTitle">Booking Summary</h2>
@@ -175,7 +218,7 @@ export default function PaymentPage({
                 <div>
                   <h3>{movie.movieName}</h3>
                   <p>
-                    {movie.format} • {movie.language}
+                    {selectedLanguage} • {movie.format}
                   </p>
                   {movie.isUpcoming && (
                     <span className="advanceChip" style={{ margin: '4px 0' }}>
@@ -205,24 +248,27 @@ export default function PaymentPage({
               <div className="ticketDetailRow">
                 <span className="ticketDetailLabel">Selected Seats</span>
                 <span className="ticketDetailValue">
-                  {[...selectedSeats]
-                    .sort((a, b) => a - b)
-                    .map((s) => `#${s}`)
+                  {sortedSeats
+                    .map((s) => {
+                      const m = SEAT_META[s]
+                      return m ? `${m.rowLabel}-${s} (${m.tierShortName})` : `#${s}`
+                    })
                     .join(', ')}
                 </span>
               </div>
+              {tierBreakdown.map((t) => (
+                <div key={t.tierKey} className="ticketDetailRow">
+                  <span className="ticketDetailLabel">
+                    {t.name} ({t.count} × {formatCurrency(t.unitPrice)})
+                  </span>
+                  <span className="ticketDetailValue">
+                    {formatCurrency(t.total)}
+                  </span>
+                </div>
+              ))}
               <div className="ticketDetailRow">
                 <span className="ticketDetailLabel">
-                  Tickets ({selectedSeats.length} ×{' '}
-                  {formatCurrency(movie?.price ?? 0)})
-                </span>
-                <span className="ticketDetailValue">
-                  {formatCurrency(ticketSubtotal)}
-                </span>
-              </div>
-              <div className="ticketDetailRow">
-                <span className="ticketDetailLabel">
-                  Convenience Fee ({selectedSeats.length} ×{' '}
+                  Convenience Fee ({sortedSeats.length} ×{' '}
                   {formatCurrency(CONVENIENCE_FEE_PER_TICKET)})
                 </span>
                 <span className="ticketDetailValue">
@@ -291,12 +337,13 @@ export default function PaymentPage({
             )}
 
             <div className="offersList">
-              {paymentOffers.map((offer) => {
+              {activeOffers.map((offer) => {
                 const isApplied = appliedCouponCode === offer.code
-                const potentialSaving = offer.computeDiscount(
+                const potentialSaving = evaluateOfferDiscount(
+                  offer,
                   ticketSubtotal,
                   convenienceFee,
-                  selectedSeats.length,
+                  sortedSeats.length,
                   movie,
                   offer.requiresMethod || paymentMethod,
                 )
@@ -335,7 +382,6 @@ export default function PaymentPage({
           </section>
         </div>
 
-        {/* Right: Contact & Payment Form */}
         <section className="paymentFormCard" aria-label="Payment details">
           <h2 className="paymentSectionTitle">Contact &amp; Payment</h2>
 

@@ -1,3 +1,4 @@
+import { getMovieLanguages } from '../data/movies.js'
 import { TOTAL_SEATS } from '../data/seatLayout.js'
 import {
   formatCurrency,
@@ -10,6 +11,7 @@ export default function MovieSelector({
   currentMovie,
   currentMovieName,
   moviePrice,
+  selectedLanguage,
   currentCity,
   theaters,
   currentTheater,
@@ -20,11 +22,13 @@ export default function MovieSelector({
   showtimeGroups,
   occupiedCount,
   occupiedTick,
+  onLanguageChange,
   onTheaterChange,
   onDateChange,
   onShowtimeClick,
 }) {
   const availableSeats = Math.max(0, TOTAL_SEATS - occupiedCount)
+  const movieLanguages = getMovieLanguages(currentMovie)
 
   return (
     <div className="rightTopCont">
@@ -68,7 +72,7 @@ export default function MovieSelector({
               )}
               <div className="priceRow">
                 <span className="selectedMovieMetaRow">
-                  {currentMovie.language}
+                  Audio: <strong>{selectedLanguage}</strong>
                 </span>
                 <span id="moviePrice" className="priceBadge" aria-live="polite">
                   {formatCurrency(moviePrice)} / seat
@@ -77,6 +81,26 @@ export default function MovieSelector({
             </div>
           </div>
         )}
+
+        <div>
+          <span className="fieldLabel">Select Language</span>
+          <div
+            className="datePills"
+            role="group"
+            aria-label="Select movie language"
+          >
+            {movieLanguages.map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                className={`datePillBtn${selectedLanguage === lang ? ' active' : ''}`}
+                onClick={() => onLanguageChange(lang)}
+              >
+                {lang}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div>
           <span className="fieldLabel">Theater in {currentCity}</span>
@@ -158,6 +182,7 @@ export default function MovieSelector({
                         currentMovieName,
                         iso,
                         currentTheaterId,
+                        selectedLanguage,
                       ).length
                       const leftCount = Math.max(0, TOTAL_SEATS - takenCount)
                       return (

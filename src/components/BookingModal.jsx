@@ -1,3 +1,4 @@
+import { SEAT_META } from '../data/seatLayout.js'
 import {
   formatCurrency,
   formatDateLabel,
@@ -61,7 +62,12 @@ export default function BookingModal({ ticket, onClose, onBackToMovies }) {
           <div className="ticketDetailRow">
             <span className="ticketDetailLabel">Seats</span>
             <span className="ticketDetailValue">
-              {ticket.seats.map((s) => `#${s}`).join(', ')}
+              {ticket.seats
+                .map((s) => {
+                  const m = SEAT_META[s]
+                  return m ? `${m.rowLabel}-${s} (${m.tierShortName})` : `#${s}`
+                })
+                .join(', ')}
             </span>
           </div>
           {ticket.paymentMethod && (
