@@ -2302,6 +2302,28 @@ body {
   gap: 16px;
 }
 
+.savedProfileTag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: var(--emerald-bright);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.readonlyField {
+  background: var(--bg-surface-elevated) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text-primary) !important;
+  font-weight: 600;
+  cursor: default;
+}
+
+.readonlyField:focus {
+  border-color: var(--border-strong) !important;
+}
+
 /* RESPONSIVE */
 @media (max-width: 1120px) {
   .container,

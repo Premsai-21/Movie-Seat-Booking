@@ -1,4 +1,4 @@
-# ShowTime – Movie Seat Booking
+# ShowTime – Movie Ticket Booking
 
 ShowTime is a modern movie ticket booking web application built with React and Vite. Users can browse movies, select theaters and showtimes, choose seats, apply coupon offers, complete a demo payment, and view booking history. It also includes an admin dashboard for managing movies, users, bookings, and offers.
 

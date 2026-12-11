@@ -4,6 +4,7 @@ export default function LoginPage({ onLogin }) {
   const [loginRole, setLoginRole] = useState('user')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [adminEmail, setAdminEmail] = useState('')
   const [adminPassword, setAdminPassword] = useState('')
@@ -37,6 +38,7 @@ export default function LoginPage({ onLogin }) {
       role: 'user',
       name: trimmedName,
       email: trimmedEmail,
+      phone: phone.trim() || '+91 9876543210',
     })
   }
 
@@ -63,6 +65,7 @@ export default function LoginPage({ onLogin }) {
       role: 'user',
       name: 'Prem',
       email: 'prem@showtime.in',
+      phone: '+91 9876543210',
     })
   }
 
@@ -133,6 +136,18 @@ export default function LoginPage({ onLogin }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
+              />
+            </div>
+
+            <div className="contactFieldGroup">
+              <label htmlFor="loginPhone">Mobile Number (Optional)</label>
+              <input
+                id="loginPhone"
+                type="tel"
+                placeholder="+91 9876543210"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                autoComplete="tel"
               />
             </div>
 

@@ -246,6 +246,7 @@ export default function MovieBooking() {
       setRegisteredUsers(updatedUsers)
       setAllBookings(getAllBookings())
       setUserEmail(loggedInUser.email)
+      setUserPhone(loggedInUser.phone || '+91 9876543210')
       setStep('movies')
       showToast(`Welcome, ${loggedInUser.name}!`, 'info', 3000)
     },
@@ -848,8 +849,6 @@ export default function MovieBooking() {
           user={user}
           userEmail={userEmail}
           userPhone={userPhone}
-          onEmailChange={setUserEmail}
-          onPhoneChange={setUserPhone}
           onBackToSeats={() => setStep('seats')}
           onPaySuccess={handlePaymentSuccess}
         />

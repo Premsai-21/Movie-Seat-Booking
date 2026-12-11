@@ -13,6 +13,7 @@ import {
 } from '../utils/formatters.js'
 
 const CONVENIENCE_FEE_PER_TICKET = 25
+const WALLET_OPTIONS = ['Paytm Wallet', 'PhonePe Wallet', 'Amazon Pay']
 
 export default function PaymentPage({
   movie,
@@ -25,21 +26,22 @@ export default function PaymentPage({
   user,
   userEmail,
   userPhone,
-  onEmailChange,
-  onPhoneChange,
   onBackToSeats,
   onPaySuccess,
 }) {
   const [paymentMethod, setPaymentMethod] = useState('upi')
-  const [upiId, setUpiId] = useState('')
-  const [cardNumber, setCardNumber] = useState('')
-  const [cardExpiry, setCardExpiry] = useState('')
-  const [cardCvv, setCardCvv] = useState('')
-  const [walletName, setWalletName] = useState('Paytm Wallet')
-  const [promoInput, setPromoInput] = useState('')
+  const [walletName, setWalletName] = useState(WALLET_OPTIONS[0])
   const [appliedCouponCode, setAppliedCouponCode] = useState('')
   const [couponMessage, setCouponMessage] = useState(null)
-  const [error, setError] = useState('')
+
+  const displayEmail = userEmail || user?.email || 'prem@showtime.in'
+  const displayPhone = userPhone || user?.phone || '+91 9876543210'
+  const emailHandle =
+    displayEmail.split('@')[0].replace(/[^a-zA-Z0-9._-]/g, '') || 'prem'
+  const displayUpiId = `${emailHandle}@okaxis`
+  const displayCardNumber = '4532 8910 2234 8891'
+  const displayCardExpiry = '08/29'
+  const displayCardCvv = '742'
 
   const basePrice = movie?.price ?? 0
   const sortedSeats = useMemo(
@@ -105,18 +107,8 @@ export default function PaymentPage({
 
   const applyCouponByCode = (rawCode) => {
     const code = rawCode.trim().toUpperCase()
-    if (!code) {
-      setCouponMessage({ kind: 'warning', text: 'Enter a promo code first.' })
-      return
-    }
     const offer = activeOffers.find((o) => o.code === code)
-    if (!offer) {
-      setCouponMessage({
-        kind: 'warning',
-        text: `Coupon "${code}" is invalid or inactive.`,
-      })
-      return
-    }
+    if (!offer) return
 
     const effectiveMethod = offer.requiresMethod || paymentMethod
     if (offer.requiresMethod && paymentMethod !== offer.requiresMethod) {
@@ -140,7 +132,6 @@ export default function PaymentPage({
     }
 
     setAppliedCouponCode(offer.code)
-    setPromoInput(offer.code)
     setCouponMessage({
       kind: 'success',
       text: `${offer.code} applied! You save ${formatCurrency(savings)}.`,
@@ -149,42 +140,18 @@ export default function PaymentPage({
 
   const handleRemoveCoupon = () => {
     setAppliedCouponCode('')
-    setPromoInput('')
     setCouponMessage(null)
   }
 
   const handlePaySubmit = (e) => {
     e.preventDefault()
 
-    if (!userEmail.trim() || !userEmail.includes('@')) {
-      setError('Please enter a valid email address for your e-ticket.')
-      return
-    }
-    if (!userPhone.trim() || userPhone.trim().length < 7) {
-      setError('Please enter a valid mobile number.')
-      return
-    }
-
-    if (paymentMethod === 'upi') {
-      if (!upiId.trim() || !upiId.includes('@')) {
-        setError('Please enter a valid UPI ID (e.g. name@okaxis).')
-        return
-      }
-    } else if (paymentMethod === 'card') {
-      const digits = cardNumber.replace(/\s+/g, '')
-      if (digits.length < 12 || !cardExpiry.trim() || cardCvv.trim().length < 3) {
-        setError('Please enter valid card number, expiry, and CVV.')
-        return
-      }
-    }
-
-    setError('')
     onPaySuccess({
       paymentMethod:
         paymentMethod === 'upi'
-          ? `UPI (${upiId.trim()})`
+          ? `UPI (${displayUpiId})`
           : paymentMethod === 'card'
-            ? `Card (•••• ${cardNumber.replace(/\s+/g, '').slice(-4)})`
+            ? `Card (•••• ${displayCardNumber.slice(-4)})`
             : walletName,
       ticketSubtotal,
       convenienceFee,
@@ -308,24 +275,6 @@ export default function PaymentPage({
               )}
             </div>
 
-            <div className="promoInputRow">
-              <input
-                type="text"
-                className="promoCodeInput"
-                placeholder="Enter coupon code (e.g. FIRST50)"
-                aria-label="Promo code"
-                value={promoInput}
-                onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-              />
-              <button
-                type="button"
-                className="promoApplyBtn"
-                onClick={() => applyCouponByCode(promoInput)}
-              >
-                Apply
-              </button>
-            </div>
-
             {couponMessage && (
               <div
                 className={`alert ${couponMessage.kind}`}
@@ -383,7 +332,12 @@ export default function PaymentPage({
         </div>
 
         <section className="paymentFormCard" aria-label="Payment details">
-          <h2 className="paymentSectionTitle">Contact &amp; Payment</h2>
+          <div className="offersHeaderRow" style={{ marginBottom: 18 }}>
+            <h2 className="paymentSectionTitle" style={{ marginBottom: 0 }}>
+              Contact &amp; Payment
+            </h2>
+            <span className="savedProfileTag">Auto-filled from profile</span>
+          </div>
 
           <form className="paymentForm" onSubmit={handlePaySubmit} noValidate>
             <div className="contactFields paymentContactGrid">
@@ -392,9 +346,9 @@ export default function PaymentPage({
                 <input
                   id="payEmail"
                   type="email"
-                  placeholder="you@gmail.com"
-                  value={userEmail}
-                  onChange={(e) => onEmailChange(e.target.value)}
+                  className="readonlyField"
+                  value={displayEmail}
+                  readOnly
                 />
               </div>
               <div className="contactFieldGroup">
@@ -402,9 +356,9 @@ export default function PaymentPage({
                 <input
                   id="payPhone"
                   type="tel"
-                  placeholder="+91 9XXXXXXXXX"
-                  value={userPhone}
-                  onChange={(e) => onPhoneChange(e.target.value)}
+                  className="readonlyField"
+                  value={displayPhone}
+                  readOnly
                 />
               </div>
             </div>
@@ -444,13 +398,13 @@ export default function PaymentPage({
 
             {paymentMethod === 'upi' && (
               <div className="contactFieldGroup">
-                <label htmlFor="upiIdInput">UPI ID</label>
+                <label htmlFor="upiIdInput">Saved UPI ID</label>
                 <input
                   id="upiIdInput"
                   type="text"
-                  placeholder="yourname@okaxis"
-                  value={upiId}
-                  onChange={(e) => setUpiId(e.target.value)}
+                  className="readonlyField"
+                  value={displayUpiId}
+                  readOnly
                 />
               </div>
             )}
@@ -458,14 +412,13 @@ export default function PaymentPage({
             {paymentMethod === 'card' && (
               <div className="cardInputsGrid">
                 <div className="contactFieldGroup cardNumberCol">
-                  <label htmlFor="cardNumberInput">Card Number</label>
+                  <label htmlFor="cardNumberInput">Saved Card Number</label>
                   <input
                     id="cardNumberInput"
                     type="text"
-                    inputMode="numeric"
-                    placeholder="4532 •••• •••• 8891"
-                    value={cardNumber}
-                    onChange={(e) => setCardNumber(e.target.value)}
+                    className="readonlyField"
+                    value={displayCardNumber}
+                    readOnly
                   />
                 </div>
                 <div className="contactFieldGroup">
@@ -473,45 +426,53 @@ export default function PaymentPage({
                   <input
                     id="cardExpiryInput"
                     type="text"
-                    placeholder="MM/YY"
-                    value={cardExpiry}
-                    onChange={(e) => setCardExpiry(e.target.value)}
+                    className="readonlyField"
+                    value={displayCardExpiry}
+                    readOnly
                   />
                 </div>
                 <div className="contactFieldGroup">
                   <label htmlFor="cardCvvInput">CVV</label>
                   <input
                     id="cardCvvInput"
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={4}
-                    placeholder="•••"
-                    value={cardCvv}
-                    onChange={(e) => setCardCvv(e.target.value)}
+                    type="text"
+                    className="readonlyField"
+                    value={displayCardCvv}
+                    readOnly
                   />
                 </div>
               </div>
             )}
 
             {paymentMethod === 'wallet' && (
-              <div className="contactFieldGroup">
-                <label htmlFor="walletSelect">Select Wallet</label>
-                <select
-                  id="walletSelect"
-                  className="selectControl"
-                  value={walletName}
-                  onChange={(e) => setWalletName(e.target.value)}
-                >
-                  <option value="Paytm Wallet">Paytm Wallet</option>
-                  <option value="PhonePe Wallet">PhonePe Wallet</option>
-                  <option value="Amazon Pay">Amazon Pay</option>
-                </select>
-              </div>
-            )}
-
-            {error && (
-              <div className="alert warning" role="alert">
-                <span className="alertText">{error}</span>
+              <div className="contactFields paymentContactGrid">
+                <div className="contactFieldGroup">
+                  <span className="fieldLabel" style={{ marginBottom: 4 }}>
+                    Linked Wallet
+                  </span>
+                  <div className="datePills">
+                    {WALLET_OPTIONS.map((w) => (
+                      <button
+                        key={w}
+                        type="button"
+                        className={`datePillBtn${walletName === w ? ' active' : ''}`}
+                        onClick={() => setWalletName(w)}
+                      >
+                        {w}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="contactFieldGroup">
+                  <label htmlFor="walletPhone">Linked Account</label>
+                  <input
+                    id="walletPhone"
+                    type="text"
+                    className="readonlyField"
+                    value={`${walletName} (${displayPhone})`}
+                    readOnly
+                  />
+                </div>
               </div>
             )}
 
